@@ -1,0 +1,19 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+set -e
+
+sudo add-apt-repository -y ppa:zhangsongcui3371/fastfetch
+sudo apt update
+sudo apt install -y zsh git build-essential curl unzip \
+  eza bat fzf zoxide git-delta ripgrep fd-find jq \
+  file ffmpeg poppler-utils imagemagick fastfetch
+sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd
+
+git config --global core.autocrlf input
+
+command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
+[ -x ~/.cargo/bin/rustup ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+[ -x ~/.cargo/bin/yazi ] || ~/.cargo/bin/cargo install --force yazi-build
+
+[ "$SHELL" = "$(command -v zsh)" ] || chsh -s "$(command -v zsh)"
+{{ end -}}
