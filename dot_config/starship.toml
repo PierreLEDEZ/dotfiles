@@ -1,0 +1,220 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Prompt Gruvbox dark hard, mêmes couleurs que la barre WezTerm.
+# Les glyphes Nerd Font sont écrits en \uXXXX pour survivre aux copier-coller.
+
+format = """
+[\ue0b6](orange)\
+$os\
+$username\
+[\ue0b0](bg:yellow fg:orange)\
+$directory\
+[\ue0b0](fg:yellow bg:aqua)\
+$git_branch\
+$git_status\
+[\ue0b0](fg:aqua bg:blue)\
+$c\
+$cpp\
+$rust\
+$golang\
+$nodejs\
+$php\
+$java\
+$kotlin\
+$haskell\
+$python\
+[\ue0b0](fg:blue bg:bg2)\
+$docker_context\
+$conda\
+$pixi\
+[\ue0b0](fg:bg2 bg:bg1)\
+$time\
+[\ue0b4](fg:bg1)\
+$fill\
+$cmd_duration\
+$line_break$character"""
+
+#palette = 'gruvbox_vivid'   # ou 'gruvbox_dark_hard' pour le Gruvbox officiel
+palette = 'brogrammer'
+
+# Brogrammer : couleurs primaires franches sur fond quasi noir.
+# Les noms de couleurs restent ceux de Gruvbox pour ne rien changer au reste du fichier :
+# « orange » = le rouge Brogrammer, « aqua » = son vert.
+[palettes.brogrammer]
+bg0    = '#131313'
+bg1    = '#1f1f1f'
+bg2    = '#2a3141'
+bg3    = '#343d50'
+fg     = '#d6dae4'
+fg0    = '#ffffff'
+gray   = '#343d50'
+red    = '#f71118'
+green  = '#2cc55d'
+yellow = '#f2bd09'
+blue   = '#2a84d2'
+purple = '#524fb9'
+aqua   = '#1dd260'
+orange = '#de342e'
+
+# Gruvbox poussé : mêmes teintes, saturation et luminosité augmentées
+[palettes.gruvbox_vivid]
+bg0    = '#1d2021'
+bg1    = '#3c3836'
+bg2    = '#504945'
+bg3    = '#665c54'
+fg     = '#ebdbb2'
+fg0    = '#fbf1c7'  # texte clair des segments colorés (comme à l'origine)
+gray   = '#928374'
+red    = '#ff3b2a'
+green  = '#c8d21a'
+yellow = '#ffc61a'
+blue   = '#5fb4c9'
+purple = '#e57fb0'
+aqua   = '#7fd65f'
+orange = '#ff7a00'
+
+# Variante « bright » de Gruvbox, celle de WezTerm et du thème du terminal
+[palettes.gruvbox_dark_hard]
+bg0    = '#1d2021'  # bg0_hard : texte sombre sur les segments colorés
+bg1    = '#3c3836'
+bg2    = '#504945'
+bg3    = '#665c54'
+fg     = '#ebdbb2'
+fg0    = '#fbf1c7'  # texte clair des segments colorés (comme à l'origine)
+gray   = '#928374'
+red    = '#fb4934'
+green  = '#b8bb26'
+yellow = '#fabd2f'
+blue   = '#83a598'
+purple = '#d3869b'
+aqua   = '#8ec07c'
+orange = '#fe8019'
+
+[os]
+disabled = false
+style = "bg:orange fg:fg0"
+format = '[ $symbol]($style)'
+
+[os.symbols]
+Ubuntu  = "\uf31b"
+Debian  = "\uf306"
+Arch    = "\uf303"
+Fedora  = "\uf30a"
+Alpine  = "\uf300"
+Linux   = "\uf31a"
+Windows = "\ue70f"
+Macos   = "\uf179"
+
+[username]
+show_always = true
+style_user = "bg:orange fg:fg0 bold"
+style_root = "bg:red fg:fg0 bold"
+format = '[ $user ]($style)'
+
+[directory]
+style = "bg:yellow fg:bg0"
+read_only = " \uf023"
+read_only_style = "bg:yellow fg:red"
+format = "[ $path]($style)[$read_only]($read_only_style)[ ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = "\uf418"
+style = "bg:aqua fg:bg0"
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = "bg:aqua fg:bg0"
+format = '[($all_status$ahead_behind )]($style)'
+
+# Langages : même segment bleu pour tous
+[c]
+symbol = "\ue61e"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[cpp]
+symbol = "\ue61d"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[rust]
+symbol = "\ue7a8"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[golang]
+symbol = "\ue627"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[nodejs]
+symbol = "\ue718"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[php]
+symbol = "\ue608"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[java]
+symbol = "\ue738"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[kotlin]
+symbol = "\ue634"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[haskell]
+symbol = "\ue777"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version) ]($style)'
+
+[python]
+symbol = "\ue73c"
+style = "bg:blue fg:fg0"
+format = '[ $symbol( $version)( \($virtualenv\)) ]($style)'
+
+# Environnements : segment neutre
+[docker_context]
+symbol = "\uf308"
+style = "bg:bg2 fg:blue"
+format = '[ $symbol( $context) ]($style)'
+
+[conda]
+style = "bg:bg2 fg:green"
+format = '[ $symbol( $environment) ]($style)'
+
+[pixi]
+style = "bg:bg2 fg:fg"
+format = '[ $symbol( $version)( $environment) ]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:bg1 fg:fg"
+format = "[ \uf43a $time ]($style)"
+
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 2000
+style = "fg:yellow"
+format = "[\uf252 $duration]($style)"
+
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = '[❯](bold fg:green)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:green)'
+vimcmd_replace_one_symbol = '[❮](bold fg:purple)'
+vimcmd_replace_symbol = '[❮](bold fg:purple)'
+vimcmd_visual_symbol = '[❮](bold fg:yellow)'

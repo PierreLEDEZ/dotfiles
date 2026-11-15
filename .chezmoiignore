@@ -1,0 +1,12 @@
+{{ if ne .chezmoi.os "windows" }}
+.wezterm.lua
+{{ end }}
+
+{{ if eq .chezmoi.os "windows" }}
+.zshenv
+.zshrc
+.bashrc
+.gitconfig
+.config
+.ssh
+{{ end }}

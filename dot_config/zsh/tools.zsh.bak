@@ -1,0 +1,7 @@
+if fzf --zsh >/dev/null 2>&1; then
+  source <(fzf --zsh)
+elif [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+  source /usr/share/doc/fzf/examples/key-bindings.zsh
+fi
+
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"

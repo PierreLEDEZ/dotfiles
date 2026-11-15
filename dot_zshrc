@@ -1,0 +1,215 @@
+# ~/.zshrc — zsh sous WSL, thème Gruvbox dark hard, prompt Starship
+# Plugins gérés par zinit (s'installe tout seul au premier lancement).
+
+typeset -U path
+path=(~/.cargo/bin ~/.local/bin ~/go/bin $path)
+
+################################################################################
+# Gestionnaire de plugins : zinit (auto-installation)
+################################################################################
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [[ ! -d $ZINIT_HOME ]]; then
+  mkdir -p "${ZINIT_HOME:h}"
+  git clone --depth 1 https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+fi
+source "$ZINIT_HOME/zinit.zsh"
+
+################################################################################
+# Historique
+################################################################################
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt EXTENDED_HISTORY        # horodatage dans l'historique
+setopt SHARE_HISTORY           # historique partagé entre les panes/onglets
+setopt HIST_IGNORE_ALL_DUPS    # pas de doublons
+setopt HIST_IGNORE_SPACE       # une commande précédée d'un espace n'est pas enregistrée
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY             # !! affiche la commande avant de l'exécuter
+
+################################################################################
+# Options générales
+################################################################################
+setopt AUTO_CD                 # taper un dossier = y aller
+setopt AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT  # cd - <Tab> pour l'historique des dossiers
+setopt INTERACTIVE_COMMENTS    # autoriser les # en ligne de commande
+setopt NO_BEEP
+setopt GLOB_DOTS               # inclure les fichiers cachés dans les globs/complétions
+
+################################################################################
+# Couleurs Gruvbox pour les outils (avant le chargement des plugins)
+################################################################################
+export BAT_THEME="gruvbox-dark"
+export FZF_DEFAULT_OPTS="--color=bg+:#3c3836,bg:#1d2021,spinner:#fb4934,hl:#83a598 \
+--color=fg:#ebdbb2,header:#83a598,info:#fabd2f,pointer:#fe8019 \
+--color=marker:#fe8019,fg+:#ebdbb2,prompt:#fabd2f,hl+:#83a598 \
+--color=border:#504945 --border=rounded --layout=reverse --height=40%"
+
+if command -v vivid >/dev/null; then
+  export LS_COLORS="$(vivid generate gruvbox-dark-hard)"
+fi
+
+# Suggestions en gris discret (bg3 Gruvbox)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#665c54"
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
+################################################################################
+# Plugins (l'ordre compte)
+################################################################################
+# 1. Complétions supplémentaires (avant compinit)
+zinit ice blockf
+zinit light zsh-users/zsh-completions
+
+# 2. Initialisation de la complétion
+autoload -Uz compinit && compinit
+zinit cdreplay -q
+
+# 3. fzf-tab : remplace le menu de complétion par fzf (après compinit)
+zinit light Aloxaf/fzf-tab
+
+# 4. Suggestions automatiques depuis l'historique
+zinit light zsh-users/zsh-autosuggestions
+
+# 5. Coloration syntaxique (avant history-substring-search)
+zinit light zsh-users/zsh-syntax-highlighting
+
+# 6. Flèche haut/bas = recherche dans l'historique par ce qui est déjà tapé
+zinit light zsh-users/zsh-history-substring-search
+
+# Couleurs Gruvbox pour la coloration syntaxique
+typeset -A ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[command]='fg=#b8bb26'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#b8bb26'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#b8bb26'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#b8bb26'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#fb4934,bold'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#83a598,underline'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#fabd2f'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#fabd2f'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#928374'
+ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#fe8019'
+ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#fe8019'
+
+################################################################################
+# Complétion (styles)
+################################################################################
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'      # insensible à la casse
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' menu no                              # fzf-tab gère le menu
+zstyle ':completion:*:descriptions' format '[%d]'           # groupes dans fzf-tab
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:*' fzf-min-height 25
+zstyle ':fzf-tab:*' fzf-flags \
+  --preview-window=right:60%:wrap \
+  --bind=ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up
+# Aperçu du contenu des dossiers pendant la complétion de cd / z
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always $realpath'
+zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'eza -1 --color=always --icons=always $realpath'
+
+################################################################################
+# Raccourcis clavier (mode emacs : Ctrl+a / Ctrl+e en début/fin de ligne)
+################################################################################
+bindkey -e
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey "${terminfo[kcuu1]}" history-substring-search-up
+bindkey "${terminfo[kcud1]}" history-substring-search-down
+bindkey '^[[1;5C' forward-word          # Ctrl+→
+bindkey '^[[1;5D' backward-word         # Ctrl+←
+bindkey '^H' backward-kill-word         # Ctrl+Backspace
+bindkey '^[[3;5~' kill-word             # Ctrl+Suppr
+bindkey '^[[H' beginning-of-line        # Origine
+bindkey '^[[F' end-of-line              # Fin
+bindkey '^[[3~' delete-char             # Suppr
+
+# Ctrl+x Ctrl+e : éditer la commande en cours dans $EDITOR
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
+################################################################################
+# Outils
+################################################################################
+export EDITOR="${EDITOR:-nvim}"
+
+# fzf : Ctrl+R (historique), Ctrl+T (fichiers), Alt+C (dossiers)
+if fzf --zsh >/dev/null 2>&1; then
+  source <(fzf --zsh)                                       # fzf >= 0.48
+elif [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+  source /usr/share/doc/fzf/examples/key-bindings.zsh       # version apt d'Ubuntu
+fi
+
+# zoxide : z <morceau de nom> / zi pour choisir avec fzf
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"                   # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
+
+################################################################################
+# Alias
+################################################################################
+if command -v eza >/dev/null; then
+  alias ls='eza --icons=auto --group-directories-first'
+  alias ll='eza --icons=auto --group-directories-first --git -la'
+  alias lt='eza --tree --level=2 --icons=auto'
+fi
+
+if command -v batcat >/dev/null; then
+  alias cat='batcat --paging=never'
+  alias bat='batcat'
+elif command -v bat >/dev/null; then
+  alias cat='bat --paging=never'
+fi
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias g='git'
+alias gs='git status -sb'
+alias gl='git log --oneline --graph --decorate -20'
+alias lg='lazygit'
+alias reload='exec zsh'
+
+# Spécifique WSL
+alias open='explorer.exe'                 # open . → ouvre le dossier dans l'Explorateur
+alias clip='clip.exe'                     # echo truc | clip → presse-papiers Windows
+
+################################################################################
+# Intégration WezTerm
+################################################################################
+# OSC 7 : informe WezTerm du dossier courant (titre d'onglet, segment cwd,
+# nouveaux splits dans le bon dossier)
+_wezterm_osc7() {
+  printf '\e]7;file://%s%s\e\\' "$HOST" "${PWD// /%20}"
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _wezterm_osc7
+_wezterm_osc7
+
+# Lance Zellij en prévenant WezTerm (pour masquer sa barre automatiquement)
+zj() {
+  printf '\033]1337;SetUserVar=IN_ZELLIJ=%s\007' "$(printf 1 | base64)"
+  zellij "$@"
+  printf '\033]1337;SetUserVar=IN_ZELLIJ=%s\007' "$(printf 0 | base64)"
+}
+y() {
+  local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+  yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [[ -n $cwd && $cwd != $PWD ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
+################################################################################
+# Fichier local non versionné (secrets, machines spécifiques…)
+################################################################################
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+[[ -z $ZELLIJ && $SHLVL -eq 1 ]] && command -v fastfetch >/dev/null && fastfetch
+################################################################################
+# Prompt (en dernier)
+################################################################################
+eval "$(starship init zsh)"
+
+

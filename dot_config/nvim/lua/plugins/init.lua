@@ -38,10 +38,12 @@ return {
       "html-lsp",
       "css-lsp",
       "prettier",
+      -- Le premier registre qui définit un paquet l'emporte : mason-org d'abord,
+      -- sinon jdtls vient de nvim-java (sans lombok.jar, cf. ftplugin/java.lua)
       registries = {
-      "github:nvim-java/mason-registry",
-      "github:mason-org/mason-registry",
-    },
+        "github:mason-org/mason-registry",
+        "github:nvim-java/mason-registry",
+      },
     }
   },
 
